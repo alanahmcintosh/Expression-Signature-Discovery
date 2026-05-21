@@ -24,11 +24,17 @@ def theoretical_c1(
     n0 = number of x=0 samples
     """
 
-    mean_z1 = ((p * n1 * mu_x1) + (q * n0 * mu_x0)) / ((p * n1) + (q * n0))
+    denom_z1 = (p * n1) + (q * n0)
+    denom_z0 = ((1 - p) * n1) + ((1 - q) * n0)
+
+    if denom_z1 == 0 or denom_z0 == 0:
+        return np.nan
+
+    mean_z1 = ((p * n1 * mu_x1) + (q * n0 * mu_x0)) / denom_z1
 
     mean_z0 = (
         ((1 - p) * n1 * mu_x1) + ((1 - q) * n0 * mu_x0)
-    ) / (((1 - p) * n1) + ((1 - q) * n0))
+    ) / denom_z0
 
     return np.log(mean_z1) - np.log(mean_z0)
 
@@ -97,14 +103,19 @@ def fit_single_variable_nb(
 
         y ~ variable
 
-    Returns the coefficient for variable.
-    If run with design["x"] returns estimated effect of x 
-    If run with design["z"] returns estimated effect of z 
+    Returns coefficient and p-value for the variable.
     """
 
-    X = sm.add_constant(variable.astype(float)) # adds intercept
+    variable = variable.astype(float)
 
-    # Fit an NB generalized linear model
+    if variable.nunique() < 2:
+        return {
+            "coef": np.nan,
+            "pvalue": np.nan,
+        }
+
+    X = sm.add_constant(variable)
+
     model = sm.GLM(
         y.values,
         X.values,
@@ -113,7 +124,10 @@ def fit_single_variable_nb(
 
     result = model.fit()
 
-    return result.params[1] # return co-efficient for the variable
+    return {
+        "coef": result.params[1],
+        "pvalue": result.pvalues[1],
+    }
 
 
 def run_one_check(
@@ -156,22 +170,28 @@ def run_one_check(
         q=q,
     )
 
-    beta_x_hat = fit_single_variable_nb(y, design["x"], dispersion=dispersion)
-    c1_z_hat = fit_single_variable_nb(y, design["z"], dispersion=dispersion)
+    fit_x = fit_single_variable_nb(y, design["x"], dispersion=dispersion)
+    fit_z = fit_single_variable_nb(y, design["z"], dispersion=dispersion)
 
     return {
-        "n0": n0,
-        "n1": n1,
-        "p": p,
-        "q": q,
-        "mu_x0": mu_x0,
-        "mu_x1": mu_x1,
-        "true_log_fc_x": log_fc_x,
-        "fitted_coef_y_on_x": beta_x_hat,
-        "theoretical_coef_y_on_z": c1_expected,
-        "fitted_coef_y_on_z": c1_z_hat,
-        "abs_error_z": abs(c1_z_hat - c1_expected),
-    }
+    "n0": n0,
+    "n1": n1,
+    "p": p,
+    "q": q,
+    "mu_x0": mu_x0,
+    "mu_x1": mu_x1,
+    "true_log_fc_x": log_fc_x,
+
+    "fitted_coef_y_on_x": fit_x["coef"],
+    "pvalue_y_on_x": fit_x["pvalue"],
+
+    "theoretical_coef_y_on_z": c1_expected,
+    "fitted_coef_y_on_z": fit_z["coef"],
+    "pvalue_y_on_z": fit_z["pvalue"],
+
+    "false_positive_z": fit_z["pvalue"] < 0.05,
+    "abs_error_z": abs(fit_z["coef"] - c1_expected),
+}
 
 
 def run_replicates(
