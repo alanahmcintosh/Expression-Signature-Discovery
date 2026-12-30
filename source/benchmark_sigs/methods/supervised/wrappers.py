@@ -9,7 +9,6 @@ from .models import (
     fit_alt_to_expr_weights_svm,
     fit_alt_to_expr_weights_rf,
 )
-from .deseq2 import get_deseq2_signature_binary, precompute_deseq2_results
 from .feature_selection import signature_from_weights_for_alt
 from .deconfounder import get_deconfounder_signature
 
@@ -124,6 +123,8 @@ def create_supervised_signatures(
     min_unique_x=1,
     min_std_x=1e-8,
     min_group_n=2,
+    limma_multi_sigs=None,
+    edger_multi_sigs=None,
 ):
 
     # ---- align samples once ----
@@ -154,8 +155,18 @@ def create_supervised_signatures(
 
     run_all = method == "all"
 
+    if run_all and (limma_multi_sigs is None or edger_multi_sigs is None):
+        raise ValueError("method=all requires separate limma_multi_sigs and edger_multi_sigs caches")
+    if run_all and (W_dict is None or global_results is None or deseq2_sigs is None
+                    or limma_sigs is None or edger_sigs is None):
+        raise ValueError("method=all requires all fitted weight, latent-factor and DE caches")
+    caches = {"DESeq2": deseq2_sigs, "limma": limma_sigs, "edgeR": edger_sigs,
+              "LimmaMulti": limma_multi_sigs if limma_multi_sigs is not None else limma_sigs,
+              "edgeRMulti": edger_multi_sigs if edger_multi_sigs is not None else edger_sigs}
+    if not run_all and method in caches and caches[method] is None:
+        raise ValueError(f"Missing fitted cache for {method}")
+
     # ---- ML models from weights ----
-        # ---- ML models from weights ----
     if W_dict is not None:
 
         if run_all or method == "Lasso":
@@ -196,29 +207,32 @@ def create_supervised_signatures(
     # ---- DESeq2 ----
     if run_all or method == "DESeq2":
         if deseq2_sigs is not None:
-            signatures["DESeq2"] = deseq2_sigs.get(gof, [])
+            signatures["DESeq2"] = deseq2_sigs[gof]
             print("DESeq2 Success")
 
      # ---- limma ----
     if run_all or method == "limma":
         if limma_sigs is not None:
-            signatures["limma"] = limma_sigs.get(gof, [])
+            signatures["limma"] = limma_sigs[gof]
             print("limma Success")
 
     if run_all or method == "LimmaMulti":
-        if limma_sigs is not None:
-            signatures["LimmaMulti"] = limma_sigs.get(gof, [])
+        cache = limma_multi_sigs if limma_multi_sigs is not None else limma_sigs
+        if cache is not None:
+            signatures["LimmaMulti"] = cache[gof]
             print("LimmaMulti Success")
 
     # ---- edgeR ----
     if run_all or method == "edgeR":
         if edger_sigs is not None:
-            signatures["edgeR"] = edger_sigs.get(gof, [])
+            signatures["edgeR"] = edger_sigs[gof]
             print("edgeR Success")
     
     if run_all or method == "edgeRMulti":
-        if edger_sigs is not None:
-            signatures["edgeRMulti"] = edger_sigs.get(gof, [])
+        cache = edger_multi_sigs if edger_multi_sigs is not None else edger_sigs
+        if cache is not None:
+            signatures["edgeRMulti"] = cache[gof]
             print("edgeRMulti Success")
 
     return signatures
+

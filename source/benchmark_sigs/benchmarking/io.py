@@ -11,7 +11,7 @@ import pandas as pd
 import numpy as np
 import json
 from benchmark_sigs.utils import as_list, sanitize_binary_design
-from benchmark_sigs.benchmarking import restrict_methods_to_alts, to_method_first
+from .signatures import restrict_methods_to_alts, to_method_first
 
 
 
@@ -84,7 +84,7 @@ def load_signature_joblib(path):
     Load raw predicted signature files for each dataset.
     """
     if not os.path.exists(path):
-        return {}
+        raise FileNotFoundError(f"Missing predictions: {path}")
     obj = joblib.load(path)
     return obj if isinstance(obj, dict) else {}
 
@@ -118,6 +118,8 @@ def load_dataset_bundle(
     if FILTER_ALTERATIONS:
         X_alts_clean, drop_info = sanitize_binary_design(
             X_alts_raw,
+            min_group_n=min_group_n,
+            min_residual_df=min_residual_df,
             priority_keywords=priority_keywords,
             return_drop_info=True,
         )
@@ -232,4 +234,5 @@ def save_robustness_outputs(dataset, out_dir, alt_df, co_mats, fisher_by_alt):
     fisher_out = pd.concat(fisher_all, ignore_index=True) if fisher_all else pd.DataFrame()
     fisher_out.to_csv(os.path.join(out_dir, f"fisher_co_occurrence_pairs_{dataset}.csv"), index=False)
     return fisher_out
+
 

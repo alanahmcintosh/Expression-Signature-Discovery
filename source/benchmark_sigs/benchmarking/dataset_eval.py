@@ -5,7 +5,9 @@ import numpy as np
 import json
 from collections import defaultdict
 from benchmark_sigs.utils.list import as_list
-from benchmark_sigs.benchmarking import compile_robustness_bundle, save_robustness_outputs, evaluate_dataset_outputs, summarize_truth_effects, read_dataset_for_evaluation, evaluate_signature
+from .metrics import compile_robustness_bundle, evaluate_signature
+from .io import save_robustness_outputs, read_dataset_for_evaluation
+from .signatures import summarize_truth_effects
 
 
 def evaluate_dataset_outputs(
@@ -70,7 +72,9 @@ def evaluate_dataset_outputs(
             continue
 
         for alt in truth_alts:
-            predicted = as_list(alt_dict.get(alt, []))
+            if alt not in alt_dict:
+                raise ValueError(f"Missing prediction for {method}/{alt}; an empty signature must be stored explicitly.")
+            predicted = as_list(alt_dict[alt])
             predicted_nested[str(method)][str(alt)] = predicted
 
             true_targets = set(map(str, truth[alt]["targets"]))
@@ -209,3 +213,4 @@ def evaluate_dataset(dataset, RESULTS_DIR):
         truth_alts=ds["truth_alts"],
         bundle=ds["bundle"],
     )
+

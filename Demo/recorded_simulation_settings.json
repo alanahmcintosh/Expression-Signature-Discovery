@@ -1,0 +1,178 @@
+{
+  "source": "uploaded demo_simulation.ipynb",
+  "source_sha256": "6655e3173984290c0fc3e837b3300c6c876aa3c1a321c06321d6b36c52979bc1",
+  "note": "Extracted from the historical notebook; exact automatic scale factors and input hashes require saved outputs/original inputs. The notebook includes additional processing, especially for ALL; this JSON alone is not a full simulation entry point.",
+  "cohorts": {
+    "AML": {
+      "integrate_data": {
+        "mut_path": "/home/alanah/Downloads/AML/laml_tcga_pan_can_atlas_2018(1)/laml_tcga_pan_can_atlas_2018/data_mutations.txt",
+        "cna_path": "/home/alanah/Downloads/AML/laml_tcga_pan_can_atlas_2018(1)/laml_tcga_pan_can_atlas_2018/data_cna.txt",
+        "fusion_info_path": "/home/alanah/Downloads/AML/laml_tcga_pan_can_atlas_2018(1)/laml_tcga_pan_can_atlas_2018/data_sv.txt",
+        "patient_path": "/home/alanah/Downloads/AML/laml_tcga_pan_can_atlas_2018(1)/laml_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sample_path": "/home/alanah/Downloads/AML/laml_tcga_pan_can_atlas_2018(1)/laml_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "rna_path": "exp_df_aml.csv",
+        "study": "TCGA",
+        "disease": "AML",
+        "cna_process": true,
+        "cna_top_n": 200,
+        "min_subtype_n": 6,
+        "mut_freq_thresh": 0.02,
+        "fusion_freq_thresh": 0.02,
+        "uncertain_top_k": 100
+      },
+      "simulate_X": {
+        "seed": 44,
+        "k_neighbors": 5,
+        "n_samples": "aligned mutation sample count",
+        "clinical": "clinical_matched"
+      },
+      "RNA_preprocessing": {
+        "strategy": "auto"
+      },
+      "RNA_simulation": {
+        "seed": 44,
+        "n_genes_to_sim": 10000,
+        "cap_k": 8,
+        "global_cap": 12,
+        "background_neighbors": "function default 3"
+      }
+    },
+    "OV": {
+      "integrate_data": {
+        "mut_path": "/home/alanah/Downloads/OV/ov_tcga_pan_can_atlas_2018/data_mutations.txt",
+        "cna_path": "/home/alanah/Downloads/OV/ov_tcga_pan_can_atlas_2018/data_cna.txt",
+        "fusion_info_path": "/home/alanah/Documents/fus_ov.tsv",
+        "patient_path": "/home/alanah/Downloads/OV/ov_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sample_path": "/home/alanah/Downloads/OV/ov_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "rna_path": "/home/alanah/Documents/expression_ov.tsv",
+        "study": "TCGA",
+        "disease": "OV",
+        "cna_process": true,
+        "cna_top_n": 200,
+        "min_subtype_n": 6,
+        "mut_freq_thresh": 0.02,
+        "fusion_freq_thresh": 0.02,
+        "uncertain_top_k": 100
+      },
+      "simulate_X": {
+        "seed": 44,
+        "k_neighbors": 5,
+        "n_samples": "aligned mutation sample count",
+        "clinical": "clinical_matched"
+      },
+      "RNA_preprocessing": {
+        "strategy": "auto"
+      },
+      "RNA_simulation": {
+        "seed": 44,
+        "n_genes_to_sim": 10000,
+        "cap_k": 8,
+        "global_cap": 12,
+        "background_neighbors": "function default 3"
+      }
+    },
+    "ALL": {
+      "integrate_data": {
+        "mut_path": "/home/alanah/Downloads/ALL/pptc_2019(1)/pptc_2019/data_mutations.txt",
+        "cna_path": "cna_df_all.csv",
+        "fusion_info_path": "fus_df_all.csv",
+        "patient_path": "patient_all.tsv",
+        "sample_path": "samples_all.tsv",
+        "rna_path": "expression_ALL.csv",
+        "study": null,
+        "is_tcga": false,
+        "disease": "ALL",
+        "cna_process": false,
+        "cna_top_n": 200,
+        "min_subtype_n": 6,
+        "mut_freq_thresh": 0.02,
+        "fusion_freq_thresh": 0.02,
+        "uncertain_top_k": 100
+      },
+      "simulate_X": {
+        "seed": 44,
+        "k_neighbors": 5,
+        "n_samples": "aligned mutation sample count",
+        "clinical": null
+      },
+      "RNA_preprocessing": {
+        "strategy": "auto"
+      },
+      "RNA_simulation": {
+        "seed": 44,
+        "n_genes_to_sim": 10000,
+        "cap_k": 8,
+        "global_cap": 12,
+        "background_neighbors": "function default 3"
+      }
+    },
+    "COAD": {
+      "integrate_data": {
+        "mut_path": "/home/alanah/Downloads/COAD/coadread_tcga_pan_can_atlas_2018/data_mutations.txt",
+        "cna_path": "/home/alanah/Downloads/COAD/coadread_tcga_pan_can_atlas_2018/data_cna.txt",
+        "fusion_info_path": "/home/alanah/Downloads/COAD/coadread_tcga_pan_can_atlas_2018/data_sv.txt",
+        "patient_path": "/home/alanah/Downloads/COAD/coadread_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sample_path": "/home/alanah/Downloads/COAD/coadread_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "rna_path": "/home/alanah/Documents/exp_coad.csv",
+        "study": "TCGA",
+        "disease": "COAD",
+        "cna_process": true,
+        "cna_top_n": 200,
+        "min_subtype_n": 6,
+        "mut_freq_thresh": 0.02,
+        "fusion_freq_thresh": 0.02,
+        "uncertain_top_k": 100
+      },
+      "simulate_X": {
+        "seed": 44,
+        "k_neighbors": 5,
+        "n_samples": "aligned mutation sample count",
+        "clinical": "clinical_matched"
+      },
+      "RNA_preprocessing": {
+        "strategy": "auto"
+      },
+      "RNA_simulation": {
+        "seed": 44,
+        "n_genes_to_sim": 10000,
+        "cap_k": 8,
+        "global_cap": 12,
+        "background_neighbors": "function default 3"
+      }
+    },
+    "IBC": {
+      "integrate_data": {
+        "mut_path": "/home/alanah/Downloads/Breast/brca_tcga_pan_can_atlas_2018/bc_data_mutations.txt",
+        "cna_path": "/home/alanah/Downloads/Breast/brca_tcga_pan_can_atlas_2018/data_cna.txt",
+        "fusion_info_path": "/home/alanah/Downloads/Breast/brca_tcga_pan_can_atlas_2018/data_sv.txt",
+        "patient_path": "/home/alanah/Downloads/Breast/brca_tcga_pan_can_atlas_2018/data_clinical_patient.txt",
+        "sample_path": "/home/alanah/Downloads/Breast/brca_tcga_pan_can_atlas_2018/data_clinical_sample.txt",
+        "rna_path": "/home/alanah/Documents/exp_ibc.csv",
+        "study": "TCGA",
+        "disease": "IBC",
+        "cna_process": true,
+        "cna_top_n": 200,
+        "min_subtype_n": 6,
+        "mut_freq_thresh": 0.02,
+        "fusion_freq_thresh": 0.02,
+        "uncertain_top_k": 100
+      },
+      "simulate_X": {
+        "seed": 44,
+        "k_neighbors": 5,
+        "n_samples": "aligned mutation sample count",
+        "clinical": "clinical_matched"
+      },
+      "RNA_preprocessing": {
+        "strategy": "auto"
+      },
+      "RNA_simulation": {
+        "seed": 44,
+        "n_genes_to_sim": 10000,
+        "cap_k": 8,
+        "global_cap": 12,
+        "background_neighbors": "function default 3"
+      }
+    }
+  }
+}

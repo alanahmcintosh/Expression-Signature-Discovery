@@ -1,3 +1,8 @@
+"""Historical full-design alternatives.
+
+Final thesis adjusted edgeR/limma analyses used target-specific reduced models
+in scripts/thesis/reduced_multi/, not these full-design functions.
+"""
 from __future__ import annotations
 import re
 
@@ -537,4 +542,5 @@ def precompute_edger_results_multivariate(
             sig_genes[alt] = []
 
     return results, sig_genes
+
 

@@ -1,164 +1,70 @@
 # Expression Signature Discovery
 
-**Benchmarking methods for discovering gene expression signatures associated with genomic alterations**
+Simulation and benchmarking of alteration-associated gene expression signatures.
+The MSc thesis analyses compare recovery of injected target gene sets across ALL,
+AML, COAD, IBC and OV. Expression backgrounds can retain associations inherited
+from observed data; injected targets are the saved ground truth for evaluation.
 
-This repository contains a simulation and benchmarking framework for evaluating methods that infer **gene expression signatures associated with genomic alterations** (mutations, copy number alterations, and gene fusions).
+## Code and data
 
-The framework generates realistic simulated datasets based on real cancer transcriptomic data and evaluates how well different statistical and machine learning approaches recover the **true underlying target genes** driving expression changes.
+- `source/benchmark_sigs/preprocess/`: input processing and sample alignment.
+- `source/benchmark_sigs/simulate/`: alteration neighbourhood sampling, expression
+  backgrounds, signatures, effect injection and sampling.
+- `source/benchmark_sigs/methods/supervised/`: model implementations.
+- `source/benchmark_sigs/benchmarking/`: filtering, recovery metrics and evaluation.
+- `scripts/thesis/`: method runner, combiner and evaluation commands.
+- `scripts/thesis/reduced_multi/`: recovered final adjusted edgeR/limma workflow.
+- `Demo/demo_simulation.ipynb`: AML example with local paths, not a complete
+  five-cohort reproduction.
+- `Demo/demo_simulation_all_cohorts.ipynb`: recovered five-cohort notebook with
+  cell outputs cleared; recorded options are also in `Demo/recorded_simulation_settings.json`.
+- `data/COHORT/`: deposited expression, alteration, truth and prediction files.
 
-The primary goal is to understand **which computational approaches best identify expression signatures when alterations co-occur and confounding is present**.
+Install from the repository root with `python -m pip install -e .`.
+R-based methods additionally require an appropriate R installation with edgeR,
+limma, statmod and jsonlite. Record the environment with
+`python scripts/thesis/check_environment.py > environment.json`.
+`requirements-thesis.txt` lists reported Python analysis versions; it does not
+prove which environment produced a historical output.
 
----
+## The eleven methods
 
-# Project Overview
+DESeq2, limma, limma adjusted (`LimmaMulti`), edgeR, edgeR adjusted (`edgeRMulti`),
+Lasso, Elastic Net (`ElasticNet`), Ridge, linear SVR (`SVM`), Random Forest
+(`RandomForest`) and Deconfounder.
 
-Many genomic alterations drive downstream transcriptional programs. Identifying these **gene expression signatures** can help:
+Final adjusted models use a focal alteration plus up to five covariates ranked
+by absolute binary Pearson correlation, with greedy full-rank selection. Both
+methods share the design, TMM normalisation and design-aware gene filter. They
+are fitted separately for each focal alteration. The full-design functions in
+`multivariate.py` are historical alternatives, not the final thesis route.
 
-- Understand cancer biology
-- Identify pathway activation
-- Detect mutation-like phenotypes in mutation-negative samples
-- Guide targeted therapy discovery
+## Simulation and selection
 
-However, recovering these signatures is challenging because:
+Thesis settings include seed 44, five neighbours for alteration generation,
+three neighbours for expression-background mixing, signature sizes sampled from
+10–300 and a global cap of 12 on assigned absolute log2 effects. Some values are
+caller overrides rather than universal function defaults. Background expression
+is modified multiplicatively by accumulated log2 effects. Signature genes are
+negative-binomial sampled; other genes are rounded. Source RSEM/FPKM abundance
+estimates converted to pseudo-counts are not recovered raw sequencing counts.
 
-- Alterations frequently **co-occur**
-- Signatures may be **small or weak**
-- Sample sizes vary
-- Many methods are sensitive to **confounding**
+Regression models use the implemented ratio-like normalisation, followed by
+`ln(normalised expression + 2)` and gene-wise standardisation. The documented
+thresholds and subsampling settings are retained. The existing PPCA implementation
+is preserved pending comparison with the executed version; the update does not
+claim to fix or revalidate its holdout procedure.
 
-This repository benchmarks multiple approaches to determine **which methods most accurately recover the true target genes underlying simulated alterations**.
+## Run and evaluate
 
----
+See `REPRODUCING_THE_THESIS.md` for replacement instructions, commands, output
+formats, validation and unresolved inputs. Use new output directories for new
+runs. Reduced-method fitting code was recovered from the saved SONIC package;
+new entry points and packaging checks have been added around it.
 
-# Key Features
-
-## Simulation framework
-
-The repository includes a flexible simulation framework that:
-
-- Simulates RNA-seq expression using a **negative binomial distribution**
-- Uses real cancer datasets as a reference background
-- Injects realistic expression effects associated with genomic alterations
-- Models mutation, copy number, and fusion events
-- Supports signature sizes from 
-- Supports effect sizes ranging from *
-- Allows realistic **alteration co-occurrence structures**
-
-## Evaluation pipeline
-
-Predicted signatures are compared against the simulation ground truth using:
-
-- F1 score
-- Precision
-- Recall
-- Accuracy
-- Jaccard index
-- Matthews correlation coefficient (MCC)
-
-## Robustness analysis
-
-The framework also measures:
-
-- Signal-to-noise ratio (SNR)
-- Effective SNR adjusted for confounding
-- Alteration co-occurrence statistics
-- Signature cohesion and overlap
-
-## Benchmarking framework
-
-Multiple computational methods are benchmarked to assess their ability to recover true gene signatures.
-
----
-
-# Repository Structure
-src/
-└── benchmark_sigs/
-├── preprocess/
-│ Data preprocessing utilities
-│
-├── simulate/
-│ Simulation framework for alterations and RNA expression
-│
-├── methods/
-│ Implementation of supervised and unsupervised signature discovery methods
-│
-└── evaluation/
-│
-└──Signature evaluation and benchmarking metrics
-
-
-### Module descriptions
-
-**preprocess**
-
-Utilities for cleaning and preparing input datasets including:
-
-- mutation preprocessing
-- CNA filtering
-- RNA preprocessing
-
-**simulate**
-
-Generates synthetic datasets that mimic real cancer transcriptomic data. Components include:
-
-- alteration simulation
-- RNA background simulation
-- signature generation
-- expression effect injection
-
-**methods**
-
-Implements the computational approaches used to derive gene expression signatures.
-
-Current methods include:
-
-- DESeq2
-- Lasso
-- Elastic Net
-- Random Forest
-- Support Vector Machine
-- Logistic Regression
-- Deconfounder
-- K-means
-- K-means + NMF
-
-**evaluation**
-
-Compares predicted signatures with true simulated signatures and computes benchmarking metrics.
-
----
-
-# Data Inputs
-
-Each dataset directory contains the following files:
-
-DATASET/
-├── alterations_DATASET.csv
-├── rna_simulated_DATASET.csv
-├── rna_real_DATASET.csv
-├── true_signatures_DATASET.json
-└── combined_signatures_DATASET.joblib
-
-
-| File | Description |
-|-----|-------------|
-| `alterations_*.csv` | Simulated alteration matrix |
-| `alt_real_*.csv` | Real alteration matrix used to parameterize simulation |
-| `rna_simulated_*.csv` | Simulated RNA expression |
-| `rna_real_*.csv` | Real RNA expression used to parameterize simulation |
-| `true_signatures_*.json` | Ground truth gene signatures |
-| `combined_signatures_*.joblib` | Predicted signatures from all methods |
-
----
-
-# Running the Benchmark
-
-Typical workflow:
-
-1. Preprocess real datasets
-2. Simulate alteration matrices
-3. Simulate RNA expression
-4. Inject alteration-specific signatures
-5. Run signature discovery methods
-6. Evaluate predicted signatures against truth
-
+Recovery is evaluated per retained truth-bearing alteration using precision,
+recall, F1 and Jaccard similarity, with accuracy and MCC also available. Scores
+are averaged within each cohort and then equally across cohorts for the overall
+summary. Missing predictions now raise an error; successfully empty signatures
+must be stored explicitly. Existing result files are not regenerated by installing
+this code update.

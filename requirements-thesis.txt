@@ -1,0 +1,10 @@
+# Versions reported for the cluster analyses. Use the original environment when available.
+# Python reported: 3.10.20. R reported: 4.5.3; edgeR 4.8.2; limma 3.66.0.
+# This file does not install R/Bioconductor or prove historical environment provenance.
+numpy==1.26.4
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.7.2
+joblib==1.5.3
+pydeseq2==0.4.12
+rpy2==3.6.6

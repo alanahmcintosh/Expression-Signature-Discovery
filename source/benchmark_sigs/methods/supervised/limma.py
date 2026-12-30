@@ -168,51 +168,11 @@ def precompute_limma_voom_results(
     alpha: float = 0.05,
     min_group_n: int = 5,
     normalize_method: str = "TMM",
+    return_status=False,
+    fail_on_error=False,
 ):
-    """
-    Fit limma-voom separately for each alteration.
+    """Fit each alteration; optionally return explicit per-fit status as a third item."""
+    from .result_status import precompute_binary_with_status
+    return precompute_binary_with_status(X_alt_df, Y_count_df, get_limma_voom_signature_binary, alpha=alpha, min_group_n=min_group_n, return_status=return_status, fail_on_error=fail_on_error, normalize_method=normalize_method)
 
-    Parameters
-    ----------
-    X_alt_df : pd.DataFrame
-        Binary alteration matrix, shape = samples x alterations.
-    Y_count_df : pd.DataFrame
-        Raw integer counts, shape = samples x genes.
-    alpha : float
-        Adjusted p-value threshold.
-    min_group_n : int
-        Minimum group size required for each binary contrast.
-    normalize_method : str
-        edgeR normalization method.
-
-    Returns
-    -------
-    results : dict
-        Mapping alt -> full limma result DataFrame or None.
-    sig_genes : dict
-        Mapping alt -> list of significant genes.
-    """
-    X_alt_df = X_alt_df.loc[Y_count_df.index]
-
-    results = {}
-    sig_genes = {}
-
-    for alt in X_alt_df.columns:
-        try:
-            res, sig = get_limma_voom_signature_binary(
-                x_binary=X_alt_df[alt],
-                y_counts=Y_count_df,
-                alt_name=alt,
-                alpha=alpha,
-                min_group_n=min_group_n,
-                normalize_method=normalize_method,
-            )
-            results[alt] = res
-            sig_genes[alt] = sig
-        except Exception as e:
-            print(f"Failed limma-voom for {alt}: {e}")
-            results[alt] = None
-            sig_genes[alt] = []
-
-    return results, sig_genes
 

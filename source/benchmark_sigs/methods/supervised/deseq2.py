@@ -62,30 +62,9 @@ def precompute_deseq2_results(
     n_cpus=4,
     alpha=0.05,
     min_group_n=5,
+    return_status=False,
+    fail_on_error=False,
 ):
-    """
-    Fit DESeq2 separately for each alteration.
-    """
-    X_alt_df = X_alt_df.loc[Y_count_df.index]
-
-    results = {}
-    sig_genes = {}
-
-    for alt in X_alt_df.columns:
-        try:
-            res, sig = get_deseq2_signature_binary(
-                x_binary=X_alt_df[alt],
-                y_counts=Y_count_df,
-                alt_name=alt,
-                n_cpus=n_cpus,
-                alpha=alpha,
-                min_group_n=min_group_n,
-            )
-            results[alt] = res
-            sig_genes[alt] = sig
-        except Exception as e:
-            print(f"Failed DESeq2 for {alt}: {e}")
-            results[alt] = None
-            sig_genes[alt] = []
-
-    return results, sig_genes
+    """Fit each alteration; optionally return explicit per-fit status as a third item."""
+    from .result_status import precompute_binary_with_status
+    return precompute_binary_with_status(X_alt_df, Y_count_df, get_deseq2_signature_binary, alpha=alpha, min_group_n=min_group_n, return_status=return_status, fail_on_error=fail_on_error, n_cpus=n_cpus)

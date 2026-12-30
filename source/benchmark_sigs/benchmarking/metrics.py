@@ -2,7 +2,9 @@
 import numpy as np
 import pandas as pd
 
-from benchmark_sigs.benchmarking import co_occurence, SNR, effective_snr, extract_targets_and_effects
+from .cooccurence import co_occurence
+from .snr import SNR, effective_snr
+from .signatures import extract_targets_and_effects
 from benchmark_sigs.utils import as_list
 
 
@@ -154,4 +156,5 @@ def evaluate_signature(predicted, true_set, all_genes):
         "jaccard": float(jaccard_score),
         "mcc": float(mcc),
     }
+
 

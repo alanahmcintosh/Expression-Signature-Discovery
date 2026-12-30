@@ -63,9 +63,7 @@ __all__ = [
     "jaccard",
     "effective_snr",
     "compile_robustness_bundle",
-    "build_signature_cohesion_df",
     "evaluate_signature",
-    "sanitize_binary_design",
     "evaluate_dataset_outputs",
     "evaluate_dataset",
 ]

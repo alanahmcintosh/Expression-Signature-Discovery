@@ -4,7 +4,7 @@ import numpy as np
 
 from benchmark_sigs.utils.list import as_list
 from benchmark_sigs.methods.supervised import normalize_counts_log_cpm
-from benchmark_sigs.benchmarking.metrics import co_occurence, jaccard
+from .cooccurence import co_occurence, jaccard
 
 
 
@@ -145,4 +145,5 @@ def effective_snr(
         raise ValueError("mode must be 'divide' or 'subtract'")
 
     return out.sort_values("effective_snr", ascending=False).reset_index(drop=True)
+
 
